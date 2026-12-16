@@ -131,15 +131,15 @@ header p{margin:6px 0 0;color:var(--mute)}
 .ctl :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pre,.seg{display:flex;gap:8px;flex-wrap:wrap}
 .kclk{display:none}
-body.kiosk{height:100vh;height:100dvh;overflow:hidden;background:#0c1a2b;display:flex;flex-direction:column}
-body.kiosk header,body.kiosk .figsec,body.kiosk footer{display:none}
-body.kiosk #scs{flex:1;min-height:0;padding:0;max-width:none;width:100%}
+body.kiosk header,body.kiosk footer{display:none}
+body.kiosk #scs{padding:0;max-width:none;width:100%;height:calc(100dvh - var(--ctlh,120px))}
+body.kiosk .figsec{padding-top:24px}
 body.kiosk .scene{height:100%;border-radius:0;display:flex;align-items:center}
 body.kiosk .scene svg{width:100%;height:100%}
 body.kiosk .kclk{display:block;position:absolute;right:16px;top:10px;text-align:right;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 body.kiosk .kclk b{display:block;font:600 40px/1 Outfit,Inter,sans-serif}
 body.kiosk .kclk span{font-size:15px}
-body.kiosk .ctl{flex:none;max-width:none;width:100%;margin:0;padding:10px 16px;gap:8px 12px;background:#121b21;--card:rgba(255,255,255,.12);--line:rgba(255,255,255,.22);--ink:#fff;--mute:#cfd6da;--bg:#0c1a2b;color:#fff}
+body.kiosk .ctl{max-width:none;width:100%;margin:0;padding:10px 16px;gap:8px 12px;background:#121b21;--card:rgba(255,255,255,.12);--line:rgba(255,255,255,.22);--ink:#fff;--mute:#cfd6da;--bg:#0c1a2b;color:#fff}
 body.kiosk .ctl label{font-size:13px}
 
 .seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -283,7 +283,7 @@ function frame(dt){
   const lt=clamp((4-ad)/10,0,1);$('g1').setAttribute('stop-color',mix('#b4d6c8','#f6dca6',lt));$('g2').setAttribute('stop-color',mix('#5f8a7c','#c1904f',lt));
   const sun=$('sun');sun.setAttribute('transform',`translate(${sx(s).toFixed(1)} ${sy(s).toFixed(1)})`);sun.style.opacity=ad>-3?1:0;
   $('sInfo').textContent=ad>0?`Zon ${nl(ad,0)}° hoog · richting ${dirs[Math.round(((s.az/R+180)%360)/22.5)%16]}`:'Zon onder de horizon';
-  $('clk').textContent=$('kclk').textContent=pad(Math.floor(t/60))+':'+pad(Math.floor(t%60));
+  $('clk').textContent=$('kclk').textContent=pad(Math.floor(t/60))+':'+pad(Math.floor(t%60))+(live?':'+pad(new Date().getSeconds()):'');
   if(document.body.classList.contains('kiosk'))$('sc').parentNode.style.background=`linear-gradient(${$('s1').getAttribute('stop-color')} 50%, ${$('gnd').getAttribute('fill')} 50%)`;
   $('vPV').textContent=kw(o.pv);
   $('vPVs').textContent=o.pv>0.05?`oost ${kw(o.pvE)} · zuid ${kw(o.pvS)}`:'';
@@ -336,9 +336,9 @@ function loop(ts){const dt=last?Math.min(ts-last,100):16;last=ts;
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));
   live=b.dataset.s==='live';if(live)setDay(new Date());else{speed=+b.dataset.s;playing=true;$('play').textContent='Pauze';}}));
-const fit=()=>{const sc=document.querySelector('.scene'),k=document.body.classList.contains('kiosk');$('sc').setAttribute('preserveAspectRatio',k&&sc.clientWidth/sc.clientHeight>1000/480?'xMidYMax slice':'xMidYMid meet');};
+const fit=()=>{document.body.style.setProperty('--ctlh',document.querySelector('.ctl').offsetHeight+'px');const sc=document.querySelector('.scene'),k=document.body.classList.contains('kiosk');$('sc').setAttribute('preserveAspectRatio',k&&sc.clientWidth/sc.clientHeight>1000/480?'xMidYMax slice':'xMidYMid meet');};
 const kio=()=>{document.body.classList.toggle('kiosk',location.hash==='#scherm');fit();};kio();addEventListener('hashchange',kio);
-const scObs=new ResizeObserver(fit);scObs.observe(document.querySelector('.scene'));
+const scObs=new ResizeObserver(fit);scObs.observe(document.querySelector('.scene'));scObs.observe(document.querySelector('.ctl'));addEventListener('resize',fit);
 const now=new Date();t=Math.max(now.getHours()*60+now.getMinutes(),0);
 setDay(now);requestAnimationFrame(loop);
 }
