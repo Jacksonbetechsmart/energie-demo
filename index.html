@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energie demo thuis</title>
+<meta name="claude:search" content="Interactieve demo van een moderne woning met zonnepanelen op platte daken, naar oost en zuid gericht, een thuisbatterij, warmtepomp en elektrische wagen. De zon beweegt volgens de echte stand voor gekozen datum en uur, en geanimeerde lijnen tonen de energiestromen tussen zon, batterij, huis, auto en net. Lijkt op een energiedashboard of energiestroomschema van een hybride omvormer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1315);--ink:light-dark(#13181b,#eef1f2);--mute:light-dark(#5b656b,#9aa6ad);--card:light-dark(#f3f4f5,#161e22);--line:light-dark(#dfe3e5,#253036);--acc:#f28c00;--grid:#3d8bfd;--bat:#14a39a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-block:22px 14px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:var(--mute)}
+.clock{text-align:right}
+.clock b{font:600 clamp(30px,4.5vw,44px)/1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.clock span{display:block;color:var(--mute);font-size:15px}
+</style>
+<header class="band wrap">
+  <div>
+    <h1>Energie thuis</h1>
+    <p>Zonnepanelen op de platte daken, Huawei-batterij 15 kWh, warmtepomp en Tesla · Noorderkempen, 51,4° N</p>
+  </div>
+  <div class="clock"><b id="clk">12:00</b><span id="dte"></span></div>
+</header>
+
+<style>
+.scene{position:relative;border-radius:18px;overflow:hidden;background:#0c1a2b}
+.scene svg{display:block;width:100%;height:auto}
+.lbl{font:600 25px Inter,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(10,18,26,.6);stroke-width:6px;stroke-linejoin:round}
+.lbl .v{font:600 30px Outfit,Inter,sans-serif}
+.cab{fill:none;stroke:rgba(255,255,255,.22);stroke-width:5;stroke-linecap:round}
+.fl{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:2 16;transition:opacity .3s}
+.suninfo{position:absolute;left:14px;top:12px;font-size:14px;color:#fff;background:rgba(8,16,24,.45);padding:6px 10px;border-radius:10px}
+</style>
+<section class="band wrap">
+  <div class="scene">
+    <svg id="sc" viewBox="0 0 1000 600" role="img" aria-label="Moderne woning met zonnepanelen op de platte daken, batterij, warmtepomp, Tesla in de garage en elektriciteitsnet, met de energiestromen">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#3f8fd2"/><stop id="s2" offset="1" stop-color="#cfe6f5"/></linearGradient>
+        <radialGradient id="sunG"><stop offset="0" stop-color="#fff7d1"/><stop offset=".4" stop-color="#ffd24a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="pan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d4a6b"/><stop offset="1" stop-color="#14233a"/></linearGradient>
+        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop id="g1" offset="0" stop-color="#b4d6c8"/><stop id="g2" offset="1" stop-color="#5f8a7c"/></linearGradient>
+      </defs>
+      <rect width="1000" height="600" fill="url(#sky)"/>
+      <path id="arc" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-dasharray="3 10"/>
+      <g id="sun"><circle r="70" fill="url(#sunG)"/><circle r="22" fill="#ffe27a"/></g>
+      <g id="tF"></g><g id="tN"></g>
+      <path id="gnd" d="M0 470 Q500 458 1000 470 V600 H0Z" fill="#6f9653"/>
+      <path d="M0 520 Q500 506 1000 520 V548 Q500 534 0 548Z M0 576 Q500 562 1000 576 V600 H0Z" fill="#fff" opacity=".06"/>
+      <!-- elektriciteitsnet -->
+      <path d="M42 470 L62 300 L82 470 M47 430 H77 M52 384 H72 M27 330 H97 M42 470 L72 384 M82 470 L52 384" stroke="#4e585e" stroke-width="4" fill="none"/>
+      <path d="M27 330 Q12 336 0 334 M97 330 Q120 340 140 352" stroke="#4e585e" stroke-width="2" fill="none"/>
+      <!-- natuurstenen muur -->
+      <polygon points="110,470 110,412 362,380 362,470" fill="#2e3033"/>
+      <path d="M110 430 L362 404 M110 450 L362 428 M110 462 L362 450" stroke="#3b3e42" stroke-width="3"/>
+      <!-- warmtepomp -->
+      <g transform="translate(150 440)">
+        <rect width="62" height="34" rx="4" fill="#f1f2f2" stroke="#c4c8ca"/>
+        <circle cx="20" cy="17" r="12" fill="#d5dadd" stroke="#aeb5b9"/>
+        <g id="fan"><line x1="20" y1="7" x2="20" y2="27" stroke="#7d868c" stroke-width="3"/><line x1="10" y1="17" x2="30" y2="17" stroke="#7d868c" stroke-width="3"/></g>
+      </g>
+      <!-- omvormer op de muur -->
+      <rect x="230" y="406" width="30" height="40" rx="4" fill="#fafafa" stroke="#bfc3c6"/><circle cx="245" cy="415" r="3.5" fill="#e03a2f"/>
+      <!-- batterij -->
+      <g transform="translate(282 372)">
+        <rect width="40" height="98" rx="5" fill="#f4f4f2" stroke="#c4c6c4"/>
+        <line x1="5" y1="33" x2="35" y2="33" stroke="#d3d5d3"/><line x1="5" y1="66" x2="35" y2="66" stroke="#d3d5d3"/>
+        <rect x="14" y="7" width="12" height="20" rx="2" fill="#d9dcda"/>
+        <rect x="14" y="7" width="12" height="20" rx="2" id="socB" fill="#14a39a"/>
+      </g>
+      <!-- benedenverdieping glas -->
+      <rect x="365" y="380" width="430" height="90" fill="url(#gl)"/>
+      <path d="M470 380 V470 M560 380 V470 M650 380 V470 M740 380 V470" stroke="#1d2024" stroke-width="3"/>
+      <path d="M480 466 L540 392 M484 466 L544 392" stroke="#e9ece9" stroke-width="2" opacity=".6"/>
+      <rect x="365" y="380" width="430" height="90" fill="none" stroke="#1d2024" stroke-width="4"/>
+      <!-- garage / showroom -->
+      <rect x="795" y="378" width="140" height="92" fill="url(#gl)" stroke="#1d2024" stroke-width="4"/>
+      <line x1="865" y1="378" x2="865" y2="470" stroke="#1d2024" stroke-width="3"/>
+      <rect x="935" y="372" width="40" height="98" fill="#e9e8e4"/>
+      <g transform="translate(812 430) scale(.72)">
+        <path d="M0 40 Q2 22 28 17 L58 5 Q90 -3 122 8 L150 22 Q162 26 162 40 Z" fill="#e8ebed"/>
+        <path d="M44 18 L64 8 Q88 2 112 10 L128 20 Z" fill="#2b3c4a"/>
+        <circle cx="36" cy="42" r="13" fill="#1c1f22"/><circle cx="126" cy="42" r="13" fill="#1c1f22"/>
+      </g>
+      <rect x="640" y="372" width="335" height="8" fill="#1d2024"/>
+      <g id="pvS"></g>
+      <!-- bovenverdieping, zwevende witte doos -->
+      <rect x="360" y="252" width="290" height="124" fill="#efefeb"/>
+      <rect x="430" y="270" width="200" height="98" fill="url(#gl)" stroke="#1d2024" stroke-width="4"/>
+      <path d="M480 270 V368 M530 270 V368 M580 270 V368" stroke="#1d2024" stroke-width="2"/>
+      <rect x="430" y="340" width="200" height="28" fill="#e8f2ee" opacity=".35"/>
+      <rect x="360" y="374" width="290" height="8" fill="#000" opacity=".25"/>
+      <g id="pvE"></g>
+      <!-- kabels en stromen -->
+      <g id="cables"></g>
+      <g id="flows"></g>
+      <!-- labels -->
+      <text class="lbl" x="505" y="196" text-anchor="middle">Zon <tspan class="v" id="vPV"></tspan><tspan x="505" dy="28" font-size="18" id="vPVs"></tspan></text>
+      <text class="lbl" x="292" y="336" text-anchor="middle">Batterij <tspan id="vSoc"></tspan><tspan class="v" x="292" dy="32" id="vBat"></tspan></text>
+      <text class="lbl" x="880" y="318" text-anchor="middle">Tesla<tspan class="v" x="880" dy="32" id="vCar"></tspan></text>
+      <text class="lbl" x="605" y="440" text-anchor="middle">Huis <tspan class="v" id="vHome"></tspan></text>
+      <text class="lbl" x="181" y="392" text-anchor="middle">Warmtepomp<tspan class="v" x="181" dy="32" id="vWp"></tspan></text>
+      <text class="lbl" x="18" y="248">Net<tspan class="v" x="18" dy="32" id="vGrid"></tspan></text>
+    </svg>
+    <div class="suninfo" id="sInfo"></div>
+  </div>
+</section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;padding-block:16px}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ctl input,.ctl select,.ctl button{font:16px Inter,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+.ctl button{cursor:pointer;font-weight:600}
+#play{background:var(--acc);border-color:var(--acc);color:#1b1205;min-width:110px}
+.ctl .grow{flex:1 1 240px}
+.ctl input[type=range]{width:100%;padding:0;accent-color:var(--acc);border:0;background:none}
+.ctl :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pre,.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="band wrap ctl">
+  <button id="play" type="button">Pauze</button>
+  <div class="seg" role="group" aria-label="Snelheid"><button type="button" data-s="live">Live</button><button type="button" data-s="10" class="on">×1</button><button type="button" data-s="100">×10</button></div>
+  <label class="grow">Tijdstip<input type="range" id="t" min="0" max="1435" step="5" value="720"></label>
+  <label>Datum<input type="date" id="d"></label>
+  <div class="pre"><button type="button" data-p="today">Vandaag</button><button type="button" data-p="06-21">21 juni</button><button type="button" data-p="12-21">21 december</button></div>
+  <label>Weer<select id="w"><option value="1">Zonnig</option><option value="0.55">Wisselend</option><option value="0.2">Bewolkt</option></select></label>
+  <label>Tesla<select id="car"><option value="zon">Laden op zon</option><option value="nacht">'s Nachts laden</option><option value="uit">Niet aangesloten</option></select></label>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.figs div{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.figs b{display:block;font:600 26px/1.15 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--mute)}
+.figs .hi b{color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+h2{font-size:24px;margin:28px 0 10px}
+#ch{display:block;width:100%;height:220px}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+footer{padding-block:28px 40px;color:var(--mute);font-size:14px}
+</style>
+<section class="band wrap">
+  <div class="figs" id="figs"></div>
+  <p class="note">Gesimuleerde waarden voor de demo: echte zonnestand, geschatte productie bij heldere hemel, voorbeeldverbruik van het huis.</p>
+  <h2>Verloop van de dag</h2>
+  <div class="leg"><span><i style="background:var(--acc)"></i>Zonneproductie</span><span><i style="background:var(--ink)"></i>Verbruik (huis, warmtepomp, auto)</span><span><i style="background:var(--grid)"></i>Afname net</span></div>
+  <svg id="ch" role="img" aria-label="Grafiek van zonneproductie en verbruik over de dag"></svg>
+</section>
+<footer class="band wrap">Panelen: 23 × 390 Wp gericht naar het oosten en 20 × 450 Wp naar het zuiden. Batterij 3 × LUNA2000-5 (15 kWh, 10,5 kW). Later te koppelen aan de live waarden uit ComfortClick.</footer>
+
+<script>
+{
+const LAT=51.36,LNG=4.48,R=Math.PI/180,$=id=>document.getElementById(id);
+const E={kwp:8.97,tilt:35,az:-90},S={kwp:9,tilt:15,az:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nl=(v,d=1)=>v.toLocaleString('nl-BE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const kw=v=>nl(Math.abs(v)<0.05?0:Math.abs(v))+' kW';
+const pad=n=>String(n).padStart(2,'0');
+
+function sunPos(dt){
+  const d=dt.getTime()/864e5-0.5+2440588-2451545,lw=-LNG*R,phi=LAT*R;
+  const M=R*(357.5291+0.98560028*d),C=R*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M));
+  const L=M+C+R*102.9372+Math.PI,e=R*23.4397;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L));
+  const H=R*(280.16+360.9856235*d)-lw-ra;
+  return{az:Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi)),alt:Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H))};
+}
+function pvOf(a,s,f){
+  if(s.alt<=0.01)return 0;
+  const altd=s.alt/R,am=1/(Math.sin(s.alt)+0.50572*(altd+6.07995)**-1.6364),dni=1353*0.7**(am**0.678),b=a.tilt*R;
+  const ct=Math.sin(s.alt)*Math.cos(b)+Math.cos(s.alt)*Math.sin(b)*Math.cos(s.az-a.az*R);
+  const poa=(dni*Math.max(0,ct)*f+0.12*dni*(1+Math.cos(b))/2*(0.4+0.6*f));
+  return a.kwp*poa/1000*0.78;
+}
+
+let day=new Date(),wf=1,carMode='zon',sim=[],tot={},t=720,playing=true,last=0,speed=10,live=false;
+const off={};
+
+function simulate(){
+  const y=day.getFullYear(),m=day.getMonth(),dd=day.getDate();
+  const doy=Math.round((new Date(y,m,dd)-new Date(y,0,1))/864e5);
+  const w=(1+Math.cos(2*Math.PI*(doy-15)/365))/2;
+  let soc=4.5,need=25;sim=[];
+  for(let i=0;i<288;i++){
+    const h=i/12,s=sunPos(new Date(y,m,dd,0,i*5));
+    const f=wf>0.3&&wf<1?clamp(wf+0.35*Math.sin(i*0.9)*Math.sin(i*0.37),0.1,1):wf;
+    const pvE=pvOf(E,s,f),pvS=pvOf(S,s,f);let pv=pvE+pvS;
+    const bump=(c,sd)=>Math.exp(-(((h-c)/sd)**2));
+    const home=0.35+0.5*bump(7.5,0.8)+0.4*bump(12.5,1)+2.6*bump(18.6,0.6)+0.5*bump(21,1.5);
+    const wp=w*1.5*(0.75+0.25*Math.cos(2*Math.PI*(h-4)/24))+(h>=10&&h<11.5?2.2:0);
+    let car=0;
+    if(need>0){
+      if(carMode==='nacht'&&(h>=23||h<6))car=7.4;
+      if(carMode==='zon'&&h>=9&&h<17){const sur=pv-home-wp;if(sur>=3.5)car=Math.min(sur,11);}
+      car=Math.min(car,need*12);need-=car/12;
+    }
+    const sur=pv-home-wp-car;let bat;
+    if(sur>0)bat=Math.min(sur,10.5,Math.max(0,(15-soc)*12));
+    else bat=-Math.min(Math.max(0,home+wp-pv),10.5,Math.max(0,(soc-1.5)*12));
+    if(pv>10+Math.max(bat,0)){pv=10+Math.max(bat,0);}
+    soc+=bat/12;
+    sim.push({h,s,pvE,pvS,pv,need,home,wp,car,bat,soc,grid:home+wp+car+bat-pv});
+  }
+  const sum=k=>sim.reduce((a,o)=>a+k(o),0)/12;
+  const prod=sum(o=>o.pv),imp=sum(o=>Math.max(o.grid,0)),exp=sum(o=>Math.max(-o.grid,0)),use=sum(o=>o.home+o.wp+o.car);
+  let peak=0;for(let i=0;i<288;i+=3)peak=Math.max(peak,(sim[i].grid+sim[i+1].grid+sim[i+2].grid)/3);
+  const up=sim.find(o=>o.s.alt>0),down=[...sim].reverse().find(o=>o.s.alt>0);
+  tot={prod,imp,exp,use,peak,self:prod?(prod-exp)/prod:0,aut:use?(use-imp)/use:0,up,down};
+  $('arc').setAttribute('d',sim.filter(o=>o.s.alt>-0.12).map((o,i)=>(i?'L':'M')+sx(o.s).toFixed(1)+' '+sy(o.s).toFixed(1)).join(''));
+  const hm=o=>o?pad(Math.floor(o.h))+':'+pad(Math.round((o.h%1)*60)):'–';
+  const F=[['Productie vandaag',nl(prod)+' kWh',1],['Eigen verbruik',Math.round(tot.self*100)+' %'],['Zelfvoorziening',Math.round(tot.aut*100)+' %',1],['Afname net',nl(imp)+' kWh'],['Injectie',nl(exp)+' kWh'],['Hoogste kwartier',nl(Math.max(peak,0))+' kW'],['Zon op / onder',hm(up)+' / '+hm(down)]];
+  $('figs').innerHTML=F.map(x=>`<div class="${x[2]?'hi':''}"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+  $('dte').textContent=day.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  drawChart();
+}
+const sx=s=>500+(s.az/R)/135*470,sy=s=>432-(s.alt/R)*6.2;
+
+/* panelen en bomen */
+{
+  let h='';
+  for(let k=0;k<7;k++){const x=372+k*39;h+=`<polygon points="${x},252 ${x+34},252 ${x+30},238 ${x+4},238" fill="url(#pan)" stroke="#7d9bbb" stroke-width="1"/>`;}
+  $('pvE').innerHTML=h;h='';
+  for(let k=0;k<8;k++){const x=660+k*34;if(x>=932)break;h+=`<polygon points="${x},372 ${x+29},372 ${x+25},358 ${x+4},358" fill="url(#pan)" stroke="#7d9bbb" stroke-width="1"/>`;}
+  $('pvS').innerHTML=h;
+  let f='',n='';
+  for(let x=-20;x<1040;x+=46){const tp=170+((x*37)%60);f+=`<polygon points="${x},${tp} ${x-38},440 ${x+38},440"/>`;}
+  [[150,250,120,110],[300,230,90,120],[690,240,110,120],[870,210,140,150],[1000,250,100,120],[20,270,110,130]].forEach(([cx,cy,rx,ry])=>n+=`<ellipse cx="${cx}" cy="${cy+ry*.6}" rx="${rx}" ry="${ry}"/>`);
+  $('tF').innerHTML=f;$('tN').innerHTML=n;
+}
+/* kabels: richting = positieve stroom */
+const P=[
+  ['PV','M380 246 H356 V486 H262','#f28c00'],
+  ['Bat','M246 490 H302 V470','#14a39a'],
+  ['Home','M262 494 H560 V470','#e9edf0'],
+  ['Car','M262 502 H870 V466','#e9edf0'],
+  ['Wp','M232 494 H181 V474','#e9edf0'],
+  ['Grid','M232 500 H62 V470','#3d8bfd']
+];
+$('cables').innerHTML=P.map(p=>`<path class="cab" d="${p[1]}"/>`).join('')+'<rect x="234" y="482" width="28" height="26" rx="4" fill="#fafafa" stroke="#bfc3c6"/>';
+$('flows').innerHTML=P.map(p=>`<path class="fl" id="l${p[0]}" d="${p[1]}" stroke="${p[2]}"/>`).join('');
+
+const mix=(a,b,k)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const dirs=['N','NNO','NO','ONO','O','OZO','ZO','ZZO','Z','ZZW','ZW','WZW','W','WNW','NW','NNW'];
+
+function frame(dt){
+  const x=t/5,i=Math.min(Math.floor(x),286),k=x-i,a=sim[i],b=sim[i+1];
+  const L=key=>a[key]+(b[key]-a[key])*k;
+  const s={az:a.s.az+(b.s.az-a.s.az)*k,alt:a.s.alt+(b.s.alt-a.s.alt)*k};
+  const o={pv:L('pv'),pvE:L('pvE'),pvS:L('pvS'),home:L('home'),wp:L('wp'),car:L('car'),bat:L('bat'),soc:L('soc'),grid:L('grid')};
+  const ad=s.alt/R,dk=clamp((ad+6)/18,0,1);
+  $('s1').setAttribute('stop-color',mix('#0b1726','#3f8fd2',dk));
+  $('s2').setAttribute('stop-color',mix('#1c2d42',mix('#f3a25a','#cfe6f5',clamp(ad/14,0,1)),dk));
+  $('gnd').setAttribute('fill',mix('#17231b','#6f9653',dk));
+  $('tF').setAttribute('fill',mix('#121d18','#7e9c76',dk));$('tN').setAttribute('fill',mix('#0d1712','#4f7445',dk));
+  const lt=clamp((4-ad)/10,0,1);$('g1').setAttribute('stop-color',mix('#b4d6c8','#f6dca6',lt));$('g2').setAttribute('stop-color',mix('#5f8a7c','#c1904f',lt));
+  const sun=$('sun');sun.setAttribute('transform',`translate(${sx(s).toFixed(1)} ${sy(s).toFixed(1)})`);sun.style.opacity=ad>-3?1:0;
+  $('sInfo').textContent=ad>0?`Zon ${nl(ad,0)}° hoog · richting ${dirs[Math.round(((s.az/R+180)%360)/22.5)%16]}`:'Zon onder de horizon';
+  $('clk').textContent=pad(Math.floor(t/60))+':'+pad(Math.floor(t%60));
+  $('vPV').textContent=kw(o.pv);
+  $('vPVs').textContent=o.pv>0.05?`oost ${kw(o.pvE)} · zuid ${kw(o.pvS)}`:'';
+  $('vSoc').textContent=Math.round(o.soc/15*100)+' %';
+  $('vBat').textContent=Math.abs(o.bat)<0.05?'rust':(o.bat>0?'laden ':'ontladen ')+kw(o.bat);
+  $('vCar').textContent=o.car>0.05?kw(o.car):(carMode==='uit'?'niet aangesloten':(a.need<=0.01?'opgeladen':'wacht'));
+  $('vHome').textContent=kw(o.home);
+  $('vWp').textContent=kw(o.wp);
+  $('vGrid').textContent=Math.abs(o.grid)<0.05?'0,0 kW':(o.grid>0?'afname ':'injectie ')+kw(o.grid);
+  const sb=$('socB'),hgt=20*o.soc/15;sb.setAttribute('y',27-hgt);sb.setAttribute('height',hgt);
+  const val={PV:o.pv,Bat:o.bat,Car:o.car,Home:o.home,Wp:o.wp,Grid:-o.grid};
+  for(const p of P){const v=val[p[0]],el=$('l'+p[0]);el.style.opacity=Math.abs(v)>0.05?1:0;
+    off[p[0]]=((off[p[0]]||0)-Math.sign(v)*dt*(0.02+Math.min(Math.abs(v),11)*0.012))%1800;el.setAttribute('stroke-dashoffset',off[p[0]].toFixed(1));}
+  $('fan').setAttribute('transform',`rotate(${(performance.now()/6*Math.min(o.wp,3))%360} 20 17)`);
+  $('t').value=Math.round(t/5)*5;
+  const mk=$('mk');if(mk){const W=$('ch').clientWidth;const xx=(t/1440)*W;mk.setAttribute('x1',xx);mk.setAttribute('x2',xx);}
+}
+
+function drawChart(){
+  const svg=$('ch'),W=svg.clientWidth||600,H=220,top=10,bot=24;
+  const max=Math.max(4,...sim.map(o=>Math.max(o.pv,o.home+o.wp+o.car)));
+  const X=i=>i/287*W,Y=v=>H-bot-(v/max)*(H-top-bot);
+  const pv=sim.map((o,i)=>X(i).toFixed(1)+','+Y(o.pv).toFixed(1)).join(' ');
+  const use=sim.map((o,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(o.home+o.wp+o.car).toFixed(1)).join('');
+  const imp=sim.map((o,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(Math.max(o.grid,0)).toFixed(1)).join('');
+  const ink=getComputedStyle(document.body).color;
+  let ax='';for(let h=0;h<=24;h+=6){const x=clamp(X(h*12-(h?1:0)),14,W-14);ax+=`<text x="${x}" y="${H-6}" font-size="13" fill="currentColor" opacity=".6" text-anchor="middle">${pad(h)}:00</text>`;}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<line x1="0" x2="${W}" y1="${H-bot}" y2="${H-bot}" stroke="currentColor" opacity=".2"/>
+  <polygon points="0,${H-bot} ${pv} ${W},${H-bot}" fill="#f28c00" opacity=".35"/><polyline points="${pv}" fill="none" stroke="#f28c00" stroke-width="2.5"/>
+  <path d="${imp}" fill="none" stroke="#3d8bfd" stroke-width="2"/><path d="${use}" fill="none" stroke="${ink}" stroke-width="2"/>
+  <text x="6" y="${top+12}" font-size="13" fill="currentColor" opacity=".6">${nl(max,0)} kW</text>${ax}
+  <line id="mk" y1="${top}" y2="${H-bot}" stroke="#f28c00" stroke-width="2" stroke-dasharray="4 4"/>`;
+}
+const chObs=new ResizeObserver(()=>{if(sim.length)drawChart()});chObs.observe($('ch'));
+
+function setDay(d){day=d;$('d').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());simulate();frame(0);}
+$('d').addEventListener('change',e=>{const [y,m,dd]=e.target.value.split('-').map(Number);if(y)setDay(new Date(y,m-1,dd));});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p,n=new Date();if(live)document.querySelector('[data-s="10"]').click();setDay(p==='today'?n:new Date(n.getFullYear(),+p.slice(0,2)-1,+p.slice(3)));}));
+$('w').addEventListener('change',e=>{wf=+e.target.value;simulate();frame(0);});
+$('car').addEventListener('change',e=>{carMode=e.target.value;simulate();frame(0);});
+$('t').addEventListener('input',e=>{if(live)document.querySelector('[data-s="10"]').click();t=+e.target.value;frame(0);});
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'Pauze':'Afspelen';});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;$('play').textContent='Afspelen';}
+
+function loop(ts){const dt=last?Math.min(ts-last,100):16;last=ts;
+  if(live){const n=new Date();if(n.toDateString()!==day.toDateString())setDay(n);t=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;}
+  else if(playing)t=(t+dt/1000*speed)%1440;
+  frame(dt);requestAnimationFrame(loop);}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));
+  live=b.dataset.s==='live';if(live)setDay(new Date());else{speed=+b.dataset.s;playing=true;$('play').textContent='Pauze';}}));
+const now=new Date();t=Math.max(now.getHours()*60+now.getMinutes(),0);
+setDay(now);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
