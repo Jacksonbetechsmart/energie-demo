@@ -45,16 +45,16 @@ header p{margin:6px 0 0;color:var(--mute)}
 .fl{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:2 16;transition:opacity .3s}
 .suninfo{position:absolute;left:14px;top:12px;font-size:14px;color:#fff;background:rgba(8,16,24,.45);padding:6px 10px;border-radius:10px}
 </style>
-<section class="band wrap">
+<section class="band wrap" id="scs">
   <div class="scene">
-    <svg id="sc" viewBox="0 0 1000 600" role="img" aria-label="Moderne woning met zonnepanelen op de platte daken, batterij, warmtepomp, Tesla in de garage en elektriciteitsnet, met de energiestromen">
+    <svg id="sc" viewBox="0 120 1000 480" role="img" aria-label="Moderne woning met zonnepanelen op de platte daken, batterij, warmtepomp, Tesla in de garage en elektriciteitsnet, met de energiestromen">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#3f8fd2"/><stop id="s2" offset="1" stop-color="#cfe6f5"/></linearGradient>
         <radialGradient id="sunG"><stop offset="0" stop-color="#fff7d1"/><stop offset=".4" stop-color="#ffd24a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient>
         <linearGradient id="pan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d4a6b"/><stop offset="1" stop-color="#14233a"/></linearGradient>
         <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop id="g1" offset="0" stop-color="#b4d6c8"/><stop id="g2" offset="1" stop-color="#5f8a7c"/></linearGradient>
       </defs>
-      <rect width="1000" height="600" fill="url(#sky)"/>
+      <rect y="100" width="1000" height="500" fill="url(#sky)"/>
       <path id="arc" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-dasharray="3 10"/>
       <g id="sun"><circle r="70" fill="url(#sunG)"/><circle r="22" fill="#ffe27a"/></g>
       <g id="tF"></g><g id="tN"></g>
@@ -116,7 +116,6 @@ header p{margin:6px 0 0;color:var(--mute)}
       <text class="lbl" x="18" y="248">Net<tspan class="v" x="18" dy="32" id="vGrid"></tspan></text>
     </svg>
     <div class="suninfo" id="sInfo"></div>
-    <div class="tip">Tik voor de knoppen</div>
     <div class="kclk"><b id="kclk"></b><span id="kdte"></span></div>
   </div>
 </section>
@@ -132,18 +131,16 @@ header p{margin:6px 0 0;color:var(--mute)}
 .ctl :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pre,.seg{display:flex;gap:8px;flex-wrap:wrap}
 .kclk{display:none}
-body.kiosk{height:100%;overflow:hidden;background:#0c1a2b}
+body.kiosk{height:100vh;height:100dvh;overflow:hidden;background:#0c1a2b;display:flex;flex-direction:column}
 body.kiosk header,body.kiosk .figsec,body.kiosk footer{display:none}
-body.kiosk .band{padding:0}
-body.kiosk .scene{position:fixed;inset:0;border-radius:0;display:flex;align-items:center}
+body.kiosk #scs{flex:1;min-height:0;padding:0;max-width:none;width:100%}
+body.kiosk .scene{height:100%;border-radius:0;display:flex;align-items:center}
 body.kiosk .scene svg{width:100%;height:100%}
 body.kiosk .kclk{display:block;position:absolute;right:16px;top:10px;text-align:right;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 body.kiosk .kclk b{display:block;font:600 40px/1 Outfit,Inter,sans-serif}
 body.kiosk .kclk span{font-size:15px}
-body.kiosk .ctl{transform:translateY(110%);transition:transform .3s;position:fixed;left:0;right:0;bottom:0;max-width:none;margin:0;padding:10px 16px;gap:8px 12px;background:rgba(8,14,20,.72);--card:rgba(255,255,255,.14);--line:rgba(255,255,255,.22);--ink:#fff;--mute:#cfd6da;--bg:#0c1a2b;color:#fff}
+body.kiosk .ctl{flex:none;max-width:none;width:100%;margin:0;padding:10px 16px;gap:8px 12px;background:#121b21;--card:rgba(255,255,255,.12);--line:rgba(255,255,255,.22);--ink:#fff;--mute:#cfd6da;--bg:#0c1a2b;color:#fff}
 body.kiosk .ctl label{font-size:13px}
-body.kiosk.show .ctl{transform:none}
-.tip{display:none}body.kiosk .tip{display:block;position:absolute;right:16px;bottom:12px;font-size:14px;color:#fff;background:rgba(8,16,24,.45);padding:6px 10px;border-radius:10px}body.kiosk.show .tip{display:none}
 
 .seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
@@ -244,7 +241,7 @@ function simulate(){
   $('kdte').textContent=$('dte').textContent=day.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   drawChart();
 }
-const sx=s=>500+(s.az/R)/135*470,sy=s=>432-(s.alt/R)*6.2;
+const sx=s=>500+(s.az/R)/135*470,sy=s=>440-(s.alt/R)*4.6;
 
 /* panelen en bomen */
 {
@@ -339,9 +336,9 @@ function loop(ts){const dt=last?Math.min(ts-last,100):16;last=ts;
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));
   live=b.dataset.s==='live';if(live)setDay(new Date());else{speed=+b.dataset.s;playing=true;$('play').textContent='Pauze';}}));
-const kio=()=>document.body.classList.toggle('kiosk',location.hash==='#scherm');kio();addEventListener('hashchange',kio);
-let hideT=0;const poke=()=>{if(!document.body.classList.contains('kiosk'))return;document.body.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('show'),6000);};
-document.querySelector('.scene').addEventListener('click',poke);document.querySelector('.ctl').addEventListener('pointerdown',poke);document.querySelector('.ctl').addEventListener('input',poke);
+const fit=()=>{const sc=document.querySelector('.scene'),k=document.body.classList.contains('kiosk');$('sc').setAttribute('preserveAspectRatio',k&&sc.clientWidth/sc.clientHeight>1000/480?'xMidYMax slice':'xMidYMid meet');};
+const kio=()=>{document.body.classList.toggle('kiosk',location.hash==='#scherm');fit();};kio();addEventListener('hashchange',kio);
+const scObs=new ResizeObserver(fit);scObs.observe(document.querySelector('.scene'));
 const now=new Date();t=Math.max(now.getHours()*60+now.getMinutes(),0);
 setDay(now);requestAnimationFrame(loop);
 }
