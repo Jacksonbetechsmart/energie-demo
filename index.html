@@ -343,5 +343,34 @@ const now=new Date();t=Math.max(now.getHours()*60+now.getMinutes(),0);
 setDay(now);requestAnimationFrame(loop);
 }
 </script>
+
+<div id="bost" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;align-items:center;justify-content:center;font:15px Inter,system-ui,sans-serif">
+<div style="background:#fff;color:#111;border-radius:14px;padding:20px;width:min(460px,92vw);max-height:90vh;overflow:auto">
+<h3 style="margin:0 0 6px">Verbindingstest ComfortClick</h3>
+<p style="margin:0 0 12px;color:#555;font-size:13px">Gegevens blijven alleen op dit toestel bewaard.</p>
+<label>Adres Jigsaw (bv. 192.168.1.50)<br><input id="bIp" style="width:100%;padding:8px"></label><br><br>
+<label>Protocol<br><select id="bPr" style="width:100%;padding:8px"><option>https</option><option>http</option></select></label><br><br>
+<label>RPC gebruikersnaam<br><input id="bUs" style="width:100%;padding:8px" autocomplete="off"></label><br><br>
+<label>RPC wachtwoord<br><input id="bPw" type="password" style="width:100%;padding:8px" autocomplete="off"></label><br><br>
+<label>Object<br><input id="bOb" style="width:100%;padding:8px" value="Devices\Energie\P1 port\All phases consumption (import)"></label><br><br>
+<button id="bGo" style="padding:10px 18px;background:#f28c00;color:#fff;border:0;border-radius:8px;font-weight:600">Test</button>
+<button id="bX" style="padding:10px 18px;margin-left:8px;border:1px solid #ccc;background:#fff;border-radius:8px">Sluiten</button>
+<pre id="bRes" style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;margin-top:14px;min-height:40px;font-size:13px"></pre>
+</div></div>
+<script>
+(()=>{const g=id=>document.getElementById(id),box=g('bost');
+const L=k=>{try{return localStorage.getItem('bos_'+k)||''}catch(e){return''}},S=(k,v)=>{try{localStorage.setItem('bos_'+k,v)}catch(e){}};
+const show=()=>{box.style.display=location.hash==='#test'?'flex':'none';};
+['Ip','Pr','Us','Pw','Ob'].forEach(k=>{const v=L(k);if(v)g('b'+k).value=v;});
+show();addEventListener('hashchange',show);
+g('bX').onclick=()=>{location.hash='';};
+g('bGo').onclick=async()=>{const ip=g('bIp').value.trim(),pr=g('bPr').value,us=g('bUs').value,pw=g('bPw').value,ob=g('bOb').value.trim();
+['Ip','Pr','Us','Pw','Ob'].forEach(k=>S(k,g('b'+k).value));
+const url=pr+'://'+ip+'/API/RPC/GetValue';const r=g('bRes');r.textContent='Bezig met '+url+' ...';
+try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Basic '+btoa(us+':'+pw)},body:JSON.stringify({objectName:ob,valueName:'Value'})});
+const tx=await res.text();r.textContent='Antwoord (status '+res.status+'):\n'+tx;}
+catch(e){r.textContent='Geen verbinding.\nFout: '+e.message+'\n\nDe browser blokkeert de aanvraag (beveiliging, certificaat of CORS), of het adres klopt niet.';}};
+})();
+</script>
 </body>
 </html>
